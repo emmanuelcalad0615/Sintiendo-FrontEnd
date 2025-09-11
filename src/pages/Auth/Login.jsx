@@ -46,10 +46,12 @@ const onSubmit = async (e) => {
     
     if (resp.ok) {
       const token = resp.data?.access_token || resp.data?.token;
+      const user =  resp.data?.username
       if (token) {
         setToken(token); 
       }
-      localStorage.setItem('user', JSON.stringify({ email }));
+      localStorage.setItem('user', JSON.stringify({ user }));
+      localStorage.setItem('email', JSON.stringify({ email }));
       navigate('/');
     } else {
       setError(resp.message || 'Credenciales incorrectas');

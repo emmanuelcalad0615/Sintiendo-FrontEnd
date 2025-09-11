@@ -13,6 +13,7 @@ const Home = () => {
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    localStorage.removeItem('email');
     window.location.reload();
   };
 
@@ -26,7 +27,7 @@ const Home = () => {
         <div className="nav-links">
           {isLoggedIn ? (
             <>
-              <span className="welcome-text">Hola, {user.name || 'Usuario'}</span>
+              <span className="welcome-text">Hola, {user.user || 'Usuario'}</span>
               <button onClick={handleLogout} className="nav-link nav-link-logout">Cerrar Sesión</button>
             </>
           ) : (
