@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import './Auth.css';
 import logo from '../../assets/Logo.png';
+import { loginUser, setToken } from "../../services/AuthService";
 
 const Login = () => {
   const [formData, setFormData] = useState({
@@ -28,70 +29,37 @@ const Login = () => {
     
     if (fromRegister) {
       setSuccessMessage('¡Registro exitoso! Ahora inicia sesión con tus credenciales.');
-      
-      // Intentar recuperar la contraseña del sessionStorage
-      try {
-        const registrationData = JSON.parse(sessionStorage.getItem('registrationData') || '{}');
-        if (registrationData.email && registrationData.email === decodeURIComponent(urlEmail)) {
-          setFormData(prev => ({ 
-            ...prev, 
-            password: registrationData.password 
-          }));
-        }
-      } catch (e) {
-        console.log('No se pudieron recuperar los datos del registro');
-      }
     }
   }, [searchParams]);
 
   const onChange = e => setFormData({ ...formData, [e.target.name]: e.target.value });
 
-  const onSubmit = async e => {
-    e.preventDefault();
-    setIsLoading(true);
-    setError('');
-    setSuccessMessage('');
+const onSubmit = async (e) => {
+  e.preventDefault();
+  setIsLoading(true);
+  setError('');
+  setSuccessMessage('');
+
+  try {
     
-    try {
-      // Simulación de login - ACEPTA CUALQUIER EMAIL/PASSWORD REGISTRADO
-      setTimeout(() => {
-        // Verificar si hay datos de registro en sessionStorage
-        const registrationData = JSON.parse(sessionStorage.getItem('registrationData') || '{}');
-        
-        // También verificar en localStorage por si ya había una sesión
-        const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
-        
-        // ACEPTAR el login si:
-        // 1. Las credenciales coinciden con el registro reciente O
-        // 2. Las credenciales coinciden con un usuario ya almacenado O  
-        // 3. Son las credenciales de demo
-        if ((registrationData.email === email && registrationData.password === password) ||
-            (storedUser.email === email && storedUser.password === password) ||
-            (email === 'demo@sintiendo.com' && password === 'demo123')) {
-          
-          // Guardar en localStorage
-          localStorage.setItem('token', 'simulated_token_' + Date.now());
-          localStorage.setItem('user', JSON.stringify({ 
-            name: email.split('@')[0], // Usar parte del email como nombre
-            email: email,
-            password: password // Guardar también para futuros logins
-          }));
-          
-          // Limpiar sessionStorage después de login exitoso
-          sessionStorage.removeItem('registrationData');
-          
-          navigate('/');
-        } else {
-          setError('Credenciales incorrectas. Use el mismo email y contraseña que registró.');
-        }
-        setIsLoading(false);
-      }, 1000);
-      
-    } catch (err) {
-      setError(err.response?.data?.detail || 'Error de conexión');
-      setIsLoading(false);
+    const resp = await loginUser({ email, password });
+    
+    if (resp.ok) {
+      const token = resp.data?.access_token || resp.data?.token;
+      if (token) {
+        setToken(token); 
+      }
+      localStorage.setItem('user', JSON.stringify({ email }));
+      navigate('/');
+    } else {
+      setError(resp.message || 'Credenciales incorrectas');
     }
-  };
+  } catch (err) {
+    setError(err?.response?.data?.detail || 'Error de conexión');
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   return (
     <div className="auth-container">
