@@ -1,0 +1,471 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&family=DM+Sans:wght@400;500;700&display=swap');
+
+.drawing-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #fff5f5 0%, #ffe6e6 100%);
+  padding: 0;
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Header colorido */
+.drawing-header {
+  background: linear-gradient(135deg, #FF6B6B 0%, #FF9A3D 50%, #FFD93D 100%);
+  color: white;
+  padding: 60px 40px;
+  text-align: center;
+}
+
+.header-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.drawing-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 3.5em;
+  font-weight: 700;
+  margin: 0 0 15px 0;
+  letter-spacing: -0.5px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.drawing-subtitle {
+  font-size: 1.3em;
+  opacity: 0.95;
+  margin: 0 0 30px 0;
+  font-weight: 300;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Tarjetas de sección */
+.section-card {
+  background: white;
+  padding: 40px;
+  border-radius: 24px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  margin-bottom: 30px;
+}
+
+.drawing-section,
+.gallery-section,
+.tips-section {
+  padding: 0 40px;
+  margin-bottom: 40px;
+}
+
+.section-card h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.2em;
+  color: #2d3748;
+  margin: 0 0 10px 0;
+}
+
+.section-description {
+  color: #718096;
+  font-size: 1.1em;
+  margin: 0 0 30px 0;
+  line-height: 1.5;
+}
+
+/* Área de dibujo */
+.drawing-area {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 30px;
+  align-items: start;
+}
+
+.tools-panel {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 16px;
+  border: 3px solid #ffe6e6;
+}
+
+.color-palette,
+.brush-sizes {
+  margin-bottom: 25px;
+}
+
+.color-palette h3,
+.brush-sizes h3 {
+  font-size: 1.1em;
+  color: #2d3748;
+  margin: 0 0 15px 0;
+  font-weight: 600;
+}
+
+.colors-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.color-btn {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.color-btn:hover {
+  transform: scale(1.1);
+}
+
+.color-btn.selected {
+  transform: scale(1.2);
+  box-shadow: 0 0 0 3px white, 0 0 0 6px currentColor;
+}
+
+.sizes-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.size-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.size-btn:hover {
+  border-color: #FF6B6B;
+}
+
+.size-btn.selected {
+  border-color: #FF6B6B;
+  background: #fff5f5;
+}
+
+.brush-preview {
+  border-radius: 50%;
+}
+
+.drawing-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.action-btn {
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.clear-btn {
+  background: #ffe6e6;
+  color: #e53e3e;
+}
+
+.clear-btn:hover {
+  background: #ffcccc;
+}
+
+.save-btn {
+  background: linear-gradient(135deg, #FF6B6B 0%, #FF9A3D 100%);
+  color: white;
+}
+
+.save-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+}
+
+.save-btn:disabled {
+  background: #cbd5e0;
+  cursor: not-allowed;
+}
+
+.drawing-name-input {
+  padding: 12px;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.3s ease;
+}
+
+.drawing-name-input:focus {
+  outline: none;
+  border-color: #FF6B6B;
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+}
+
+.canvas-container {
+  position: relative;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  border: 3px solid #ffe6e6;
+  overflow: hidden;
+}
+
+.drawing-canvas {
+  display: block;
+  background: white;
+  cursor: crosshair;
+}
+
+.canvas-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.9);
+  color: #718096;
+  font-size: 1.2em;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.canvas-container:hover .canvas-overlay {
+  opacity: 1;
+}
+
+/* Galería */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.entries-count {
+  background: #FF6B6B;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 0.9em;
+}
+
+.drawings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 25px;
+}
+
+.drawing-card {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  border: 2px solid #ffe6e6;
+}
+
+.drawing-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.drawing-image {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+}
+
+.drawing-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.delete-drawing-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.2em;
+  color: #e53e3e;
+  transition: all 0.3s ease;
+}
+
+.delete-drawing-btn:hover {
+  background: #ffe6e6;
+  transform: scale(1.1);
+}
+
+.drawing-info {
+  padding: 15px;
+}
+
+.drawing-card-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2em;
+  color: #2d3748;
+  margin: 0 0 10px 0;
+}
+
+.drawing-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.drawing-date,
+.drawing-time {
+  font-size: 0.85em;
+  color: #718096;
+  background: #f8f9fa;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+/* Tips section */
+.tips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.tip-card {
+  background: linear-gradient(135deg, #fff5f5 0%, #ffe6e6 100%);
+  padding: 20px;
+  border-radius: 16px;
+  text-align: center;
+  border: 2px solid #ffcccc;
+}
+
+.tip-emoji {
+  font-size: 2.5em;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.tip-card h3 {
+  font-size: 1.1em;
+  color: #2d3748;
+  margin: 0 0 8px 0;
+}
+
+.tip-card p {
+  color: #718096;
+  margin: 0;
+  font-size: 0.9em;
+}
+
+/* Estadísticas */
+.current-stats {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.stat-item {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 12px 24px;
+  border-radius: 25px;
+  backdrop-filter: blur(15px);
+  font-weight: 600;
+  font-size: 0.95em;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #718096;
+}
+
+.empty-icon {
+  font-size: 4em;
+  margin-bottom: 20px;
+  opacity: 0.5;
+}
+
+.empty-state h3 {
+  font-family: 'Playfair Display', serif;
+  color: #2d3748;
+  margin-bottom: 10px;
+  font-size: 1.4em;
+}
+
+.empty-state p {
+  font-size: 1.1em;
+  max-width: 400px;
+  margin: 0 auto;
+  line-height: 1.5;
+}
+
+/* Responsive */
+@media (max-width: 968px) {
+  .drawing-area {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  
+  .tools-panel {
+    order: 2;
+  }
+  
+  .canvas-container {
+    order: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .drawing-header {
+    padding: 40px 20px;
+  }
+  
+  .drawing-title {
+    font-size: 2.5em;
+  }
+  
+  .drawing-section,
+  .gallery-section,
+  .tips-section {
+    padding: 0 20px;
+  }
+  
+  .section-card {
+    padding: 25px;
+  }
+  
+  .drawings-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .tips-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .colors-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  
+  .current-stats {
+    flex-direction: column;
+    gap: 15px;
+  }
+}

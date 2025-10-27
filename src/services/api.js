@@ -10,7 +10,7 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token"); // ojo: en producción considerar httpOnly cookie
+  const token = sessionStorage.getItem("token"); // ojo: en producción considerar httpOnly cookie
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

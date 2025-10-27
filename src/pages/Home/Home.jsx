@@ -7,13 +7,13 @@ import sentirIcon from '../../assets/diario.png';
 import emocionesIcon from '../../assets/corazon.png';
 
 const Home = () => {
-  const isLoggedIn = localStorage.getItem('token');
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const isLoggedIn = sessionStorage.getItem('token');
+  const user = JSON.parse(sessionStorage.getItem('user') || '{}');
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('email');
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user');
+    sessionStorage.removeItem('email');
     window.location.reload();
   };
 

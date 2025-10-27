@@ -50,8 +50,8 @@ const onSubmit = async (e) => {
       if (token) {
         setToken(token); 
       }
-      localStorage.setItem('user', JSON.stringify({ user }));
-      localStorage.setItem('email', JSON.stringify({ email }));
+      sessionStorage.setItem('user', JSON.stringify({ user }));
+      sessionStorage.setItem('email', JSON.stringify({ email }));
       navigate('/');
     } else {
       setError(resp.message || 'Credenciales incorrectas');

@@ -21,9 +21,9 @@ export const registerUser = (payload) =>
   handleResponse(api.post("/auth/singup", payload));
 
 // Token helpers
-export const setToken = (token) => localStorage.setItem("token", token);
-export const getToken = () => localStorage.getItem("token");
-export const removeToken = () => localStorage.removeItem("token");
+export const setToken = (token) => sessionStorage.setItem("token", token);
+export const getToken = () => sessionStorage.getItem("token");
+export const removeToken = () => sessionStorage.removeItem("token");
 export const isAuthenticated = () => Boolean(getToken());
 
 export default {
