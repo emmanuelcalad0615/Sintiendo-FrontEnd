@@ -1,124 +1,212 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import axios from 'axios';
-import './Auth.css';
-import logo from '../../assets/Logo.png';
-import { loginUser, setToken } from "../../services/AuthService";
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import './Login.css';
+import LoginImage from '../../assets/Login.jpeg';
+import AuthService from "../../services/AuthService"; 
 
-const Login = () => {
+
+function Login() {
   const [formData, setFormData] = useState({
     email: '',
-    password: ''
+    password: '',
+    recordarme: false
   });
-  const [error, setError] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [successMessage, setSuccessMessage] = useState('');
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
 
-  const { email, password } = formData;
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setFormData(prevState => ({
+      ...prevState,
+      [name]: type === 'checkbox' ? checked : value
+    }));
+  };
 
-  // Efecto para prellenar datos si viene del registro
-  useEffect(() => {
-    const urlEmail = searchParams.get('email');
-    const fromRegister = searchParams.get('fromRegister');
-    
-    if (urlEmail) {
-      setFormData(prev => ({ ...prev, email: decodeURIComponent(urlEmail) }));
-    }
-    
-    if (fromRegister) {
-      setSuccessMessage('¡Registro exitoso! Ahora inicia sesión con tus credenciales.');
-    }
-  }, [searchParams]);
-
-  const onChange = e => setFormData({ ...formData, [e.target.name]: e.target.value });
-
-const onSubmit = async (e) => {
+  const handleSubmit = async (e) => {
   e.preventDefault();
-  setIsLoading(true);
-  setError('');
-  setSuccessMessage('');
 
-  try {
-    
-    const resp = await loginUser({ email, password });
-    
-    if (resp.ok) {
-      const token = resp.data?.access_token || resp.data?.token;
-      const user =  resp.data?.username
-      if (token) {
-        setToken(token); 
-      }
-      sessionStorage.setItem('user', JSON.stringify({ user }));
-      sessionStorage.setItem('email', JSON.stringify({ email }));
-      navigate('/');
-    } else {
-      setError(resp.message || 'Credenciales incorrectas');
-    }
-  } catch (err) {
-    setError(err?.response?.data?.detail || 'Error de conexión');
-  } finally {
-    setIsLoading(false);
+  const { ok, data, message } = await AuthService.loginUser({
+    email: formData.email,
+    password: formData.password
+  });
+
+  if (!ok) {
+    alert(message); 
+    return;
   }
+
+  // Guarda token y TODO el usuario
+  AuthService.setToken(data.access_token);
+  AuthService.setUser(data);
+
+  // Redirigir
+  window.location.href = "/dashboard";
 };
 
   return (
-    <div className="auth-container">
-      <div className="auth-card">
-        <div className="logo">
-          <img src={logo} alt="SINTIENDO Logo" className="logo-image" />
-          <h1>SINTIENDO</h1>
+    <div className="login-container">
+      {/* Fondo decorativo */}
+      <div className="background-decoration">
+        <div className="decoration-circle circle-1"></div>
+        <div className="decoration-circle circle-2"></div>
+        <div className="decoration-circle circle-3"></div>
+      </div>
+
+      {/* Header elegante */}
+      <header className="login-header">
+        <div className="logo-container">
+          <Link to="/" className="logo-link">
+            <span className="logo-text">SINTIENDO</span>
+          </Link>
         </div>
-        
-        <h2>Iniciar Sesión</h2>
-        <p className="auth-subtitle">Aquí las emociones tienen un lugar seguro</p>
-        
-        {successMessage && <div className="success-message">{successMessage}</div>}
-        {error && <div className="error-message">{error}</div>}
-        
-        <form onSubmit={onSubmit}>
-          <div className="form-group">
-            <label htmlFor="email">Correo electrónico</label>
-            <input
-              type="email"
-              id="email"
-              placeholder="tu@email.com"
-              name="email"
-              value={email}
-              onChange={onChange}
-              required
-            />
+        <div className="header-actions">
+          <Link to="/register">
+            <button className="btn-register-header">
+              Crear Cuenta
+            </button>
+          </Link>
+        </div>
+      </header>
+
+      <div className="login-content">
+        {/* Tarjeta principal con diseño premium */}
+        <div className="login-card">
+          {/* Columna de imagen con overlay elegante */}
+          <div className="image-column">
+            <div className="image-wrapper">
+              <img 
+                src={LoginImage} 
+                alt="Persona meditando y reflexionando" 
+                className="login-image"
+                onError={(e) => {
+                  e.target.src = 'https://images.unsplash.com/photo-1491895200222-0f4d1d8e045f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80';
+                }}
+              />
+              <div className="image-gradient-overlay"></div>
+              <div className="image-content">
+                <div className="welcome-badge">
+                  Bienvenido de Nuevo
+                </div>
+                <h2 className="image-title">
+                  Continúa Tu Viaje Emocional
+                </h2>
+                <p className="image-subtitle">
+                  Retoma donde lo dejaste y sigue creciendo emocionalmente
+                </p>
+                <div className="feature-list">
+                  <div className="feature-item">
+                    <span className="feature-icon">📊</span>
+                    <span>Revisa tu progreso</span>
+                  </div>
+                  <div className="feature-item">
+                    <span className="feature-icon">🎯</span>
+                    <span>Accede a tus metas</span>
+                  </div>
+                  <div className="feature-item">
+                    <span className="feature-icon">💫</span>
+                    <span>Continúa tu crecimiento</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div className="form-group">
-            <label htmlFor="password">Contraseña</label>
-            <input
-              type="password"
-              id="password"
-              placeholder="••••••••"
-              name="password"
-              value={password}
-              onChange={onChange}
-              required
-            />
+
+          {/* Columna del formulario con diseño refinado */}
+          <div className="form-column">
+            <div className="form-wrapper">
+              <div className="form-header">
+                <h1>Iniciar Sesión</h1>
+                <p>Accede a tu cuenta personal</p>
+              </div>
+
+              <form onSubmit={handleSubmit} className="login-form">
+                <div className="form-group">
+                  <div className="input-container">
+                    <input
+                      type="email"
+                      id="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      placeholder=" "
+                      required
+                    />
+                    <label htmlFor="email" className="floating-label">
+                      Correo Electrónico
+                    </label>
+                    <span className="input-icon">✉️</span>
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <div className="input-container">
+                    <input
+                      type="password"
+                      id="password"
+                      name="password"
+                      value={formData.password}
+                      onChange={handleChange}
+                      placeholder=" "
+                      required
+                    />
+                    <label htmlFor="password" className="floating-label">
+                      Contraseña
+                    </label>
+                    <span className="input-icon">🔒</span>
+                  </div>
+                </div>
+
+                <div className="form-options">
+                  <div className="checkbox-group">
+                    <label className="checkbox-container">
+                      <input
+                        type="checkbox"
+                        id="recordarme"
+                        name="recordarme"
+                        checked={formData.recordarme}
+                        onChange={handleChange}
+                      />
+                      <span className="checkmark"></span>
+                      <span className="checkbox-text">
+                        Recordarme
+                      </span>
+                    </label>
+                  </div>
+                  <Link to="/olvide-password" className="forgot-password">
+                    ¿Olvidaste tu contraseña?
+                  </Link>
+                </div>
+
+                <button type="submit" className="submit-button">
+                  <span className="btn-text">Iniciar Sesión</span>
+                  <span className="btn-icon">🔑</span>
+                </button>
+
+                <div className="divider">
+                  <span>o continúa con</span>
+                </div>
+
+                <div className="social-login">
+                  <button type="button" className="social-btn google-btn">
+                    <span className="social-icon">🔍</span>
+                    <span className="social-text">Google</span>
+                  </button>
+                  <button type="button" className="social-btn apple-btn">
+                    <span className="social-icon">🍎</span>
+                    <span className="social-text">Apple</span>
+                  </button>
+                </div>
+
+                <div className="register-redirect">
+                  <p>
+                    ¿No tienes una cuenta? <Link to="/register" className="link">Regístrate</Link>
+                  </p>
+                </div>
+              </form>
+            </div>
           </div>
-          <button 
-            type="submit" 
-            className="auth-button"
-            disabled={isLoading}
-          >
-            {isLoading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
-          </button>
-        </form>
-        
-        
-        
-        <p className="auth-link">
-          ¿No tienes una cuenta? <Link to="/register">Regístrate aquí</Link>
-        </p>
+        </div>
       </div>
     </div>
   );
-};
+}
 
 export default Login;

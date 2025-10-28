@@ -1,5 +1,8 @@
 import api from "./api";
 
+//
+// --- Helper genérico para manejar respuestas ---
+//
 const handleResponse = async (promise) => {
   try {
     const res = await promise;
@@ -12,25 +15,54 @@ const handleResponse = async (promise) => {
   }
 };
 
-// LOGIN → POST /auth/login
-export const loginUser = (credentials) =>
+//
+// --- API CALLS AUTH ---
+//
+
+// AUTH: POST /auth/login
+const loginUser = (credentials) =>
   handleResponse(api.post("/auth/login", credentials));
 
-// REGISTER → POST /auth/signup
-export const registerUser = (payload) =>
-  handleResponse(api.post("/auth/singup", payload));
+// AUTH: POST /auth/signup
+const registerUser = (payload) =>
+  handleResponse(api.post("/auth/signup", payload));
 
-// Token helpers
-export const setToken = (token) => sessionStorage.setItem("token", token);
-export const getToken = () => sessionStorage.getItem("token");
-export const removeToken = () => sessionStorage.removeItem("token");
-export const isAuthenticated = () => Boolean(getToken());
 
-export default {
+//
+// --- TOKEN & USER MANAGER ---
+//
+
+const setToken = (token) => sessionStorage.setItem("token", token);
+const getToken = () => sessionStorage.getItem("token");
+const removeToken = () => sessionStorage.removeItem("token");
+
+const setUser = (userObj) =>
+  sessionStorage.setItem("user", JSON.stringify(userObj));
+
+const getUser = () => {
+  const u = sessionStorage.getItem("user");
+  return u ? JSON.parse(u) : null;
+};
+
+const removeUser = () => sessionStorage.removeItem("user");
+
+const isAuthenticated = () => Boolean(getToken());
+
+
+//
+// --- EXPORT ORGANIZADO ---
+//
+
+const AuthService = {
   loginUser,
   registerUser,
   setToken,
   getToken,
   removeToken,
   isAuthenticated,
+  setUser,
+  getUser,
+  removeUser,
 };
+
+export default AuthService;
