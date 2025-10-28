@@ -58,7 +58,7 @@ function Login() {
           </Link>
         </div>
         <div className="header-actions">
-          <Link to="/register">
+          <Link to="/registro">
             <button className="btn-register-header">
               Crear Cuenta
             </button>
